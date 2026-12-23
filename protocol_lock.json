@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "status": "locked before evaluation of 2021-2024 model predictions; retrospective database already inspected",
+  "primary": "grain rolling lagged temporal test RMSE difference versus persistence with county mean fallback",
+  "secondary": "wheat and maize, matched availability strata, 2021-2024 prefecture-disjoint future stress test",
+  "development_years": [2004,2020],
+  "temporal_fit_years": [2004,2017],
+  "temporal_tuning_years": [2018,2019],
+  "interval_calibration_year": 2020,
+  "test_years": [2021,2024],
+  "features": ["terraclimate_aet_mm_lag1","terraclimate_def_mm_lag1","terraclimate_pet_mm_lag1","terraclimate_soil_mm_lag1","terraclimate_vpd_kpa_lag1","temperature_annual_mean_lag1","temperature_q1_mean_lag1","temperature_q2_mean_lag1","temperature_q3_mean_lag1","temperature_q4_mean_lag1"],
+  "excluded": "vegetation, irrigation, SPEI (end before full test coverage); static attributes, current-year variables, crop production/area, county/prefecture identifiers as direct model inputs; unresolved source values already screened",
+  "architecture": "linear ridge residual on anchor, time and history context with optional 10 lagged climate variables; training history anchors strictly earlier years; separate validation-selected shrinkage for lag present/missing (0 if validation stratum has <10 observations); spatial anchor fixed shallow XGBoost with group-disjoint OOF anchors; no lagged yield in held-out prefectures",
+  "alpha_grid": [10,50,200,1000],
+  "shrinkage_grid": [0,0.25,0.5,0.75,1],
+  "tuning_rule": "minimize validation squared error, ties favor smaller total shrinkage, larger alpha; final refit through 2020; no subsequent changes based on test outcomes",
+  "spatial_protocol": "one prefecture held out from all development years, test its 2021-2024 rows; inner validation 2018-2020 in two deterministic other prefectures, inner fit <=2017 in remaining prefectures; all development prefectures except test used in refit; no prior own yield",
+  "uncertainty": "separate temporal model trained through 2019 and calibrated on 2020, 90% finite-sample absolute residual interval, empirical coverage only",
+  "bootstrap": "paired fixed-prediction county-cluster resampling, 5000 replicates; no test-based selection; secondary estimates descriptive",
+  "seed": 42
+}
